@@ -15,6 +15,7 @@ from routes_reports import report_bp
 from routes_student_tasks import student_tasks_bp
 
 app = Flask(__name__)
+app.register_blueprint(login_bp)
 app.secret_key = "demo-only-change-me"  # signs the login cookie (use an environment variable in the real project)
 
 
@@ -29,7 +30,7 @@ app.secret_key = "demo-only-change-me"  # signs the login cookie (use an environ
 def index():
     user = current_user()
     if user is None:
-        return redirect(url_for("login"))  # access rule: you must be logged in
+        return redirect(url_for("login.login"))  # access rule: you must be logged in
     return render_template("report.html", categories=CATEGORIES, error=None)
 
 @app.route("/logout")

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in | Nest</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@800&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
+</head>
+<body>
+  <main class="login-page">
+    <p class="brand">
+  <img class="brand-logo" src="{{ url_for('static', filename='images/nest_logo.png') }}" alt="Nest">
+</p>
+    
+
+    <section class="login-card" aria-labelledby="login-title">
+      <h1 id="login-title">Good to have<br>you <span>home.</span></h1>
+
+      <form method="post">
+        <label for="email">Email address</label>
+        <input type="email" id="email" name="email"
+               autocomplete="username" required>
+
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password"
+               autocomplete="current-password" required>
+
+        <button type="submit">Sign in</button>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

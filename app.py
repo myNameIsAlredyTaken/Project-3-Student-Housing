@@ -17,7 +17,6 @@ from routes_student_tasks import student_tasks_bp
 app = Flask(__name__)
 app.register_blueprint(login_bp)
 app.secret_key = "demo-only-change-me"  # signs the login cookie (use an environment variable in the real project)
-app.register_blueprint(login_bp)
 app.register_blueprint(report_page_bp)
 app.register_blueprint(report_bp)
 app.register_blueprint(student_tasks_bp)

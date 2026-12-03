@@ -2,7 +2,7 @@ from flask import Blueprint, render_template, redirect, request, url_for
 from mock_data import *
 from helpers import current_user
 
-report_bp = Blueprint("reports", __name__, url_prefix="/reports")
+report_bp = Blueprint("reports", __name__, url_prefix="/report")
 
 @report_bp.route("/report", methods=["GET", "POST"])
 def report():

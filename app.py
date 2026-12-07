@@ -30,8 +30,8 @@ app.register_blueprint(student_tasks_bp)
 def index():
     user = current_user()
     if user is None:
-        return redirect(url_for("login.login"))  # access rule: you must be logged in
-    return render_template("report.html", categories=CATEGORIES, error=None)
+        return redirect(url_for("report.report"))  # access rule: you must be logged in
+    return redirect(url_for("login.login"))
 
 @app.route("/logout")
 def logout():

@@ -2,9 +2,9 @@ from flask import Blueprint, render_template, redirect, request, url_for
 from mock_data import *
 from helpers import current_user
 
-report_bp = Blueprint("reports", __name__, url_prefix="/report")
+report_bp = Blueprint("maintenance", __name__, url_prefix="/maintenance")
 
-@report_bp.route("/report", methods=["GET", "POST"])
+@report_bp.route("/maintenance", methods=["GET", "POST"])
 def report():
     user = current_user()
     if user is None:
@@ -13,4 +13,4 @@ def report():
     if request.method == "POST":
        return redirect(url_for("my_reports"))
 
-    return render_template("report.html", categories=CATEGORIES, error=None)
+    return render_template("reports.html", categories=CATEGORIES, error=None)

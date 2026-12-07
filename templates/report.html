@@ -123,9 +123,9 @@
                     <p>Tell us what’s going on and we’ll take it from here.</p>
                   </div>
                 </div>
-                <form class="maintenance-form" action="{{ url_for('submit_report') }}" method="post">
+                <form class="maintenance-form" action="{{ url_for('report.report') }}" method="post">
                   <label for="report-title">What’s the problem?</label>
-                  <input id="report-title" name="title" placeholder="e.g. The kitchen tap is dripping" required maxlength="90">
+                  <input id="report-title" name="title" placeholder="e.g. The kitchen tap is dripping" required maxlength="80">
                   <label for="report-description">A few more details</label>
                   <textarea id="report-description" name="description" placeholder="Where is it, when did it start, and anything else we should know?" required rows="5" maxlength="600"></textarea>
                   <div class="form-foot">
@@ -214,7 +214,7 @@
 
               {% if selected_report %}
                 <section class="panel report-detail-panel">
-                  <div class="detail-topline"><span class="section-eyebrow">REPORT DETAILS</span><span class="detail-id">#{{ "%04d"|format(selected_report.id)[-4:] }}</span></div>
+                  <div class="detail-topline"><span class="section-eyebrow">REPORT DETAILS</span><span class="detail-id">#{{ ("%04d"|format(selected_report.id))[-4:] }}</span></div>
                   <span class="detail-illustration" aria-hidden="true">⌁</span>
                   {{ status_badge(selected_report.status) }}
                   <h2>{{ selected_report.title }}</h2>
@@ -224,23 +224,18 @@
                     <div><span class="fact-icon" aria-hidden="true">◉</span><span><small>REPORTED BY</small><strong>{{ selected_report.submitted_by }}</strong></span></div>
                     <div><span class="fact-icon" aria-hidden="true">▦</span><span><small>REPORTED</small><strong>{{ selected_report.date }}</strong></span></div>
                   </div>
-                  <form class="status-control" action="{{ url_for('update_report_status', report_id=selected_report.id) }}" method="post">
+                  <form class="status-control" action="{{ url_for('report.update_report_status', report_id=selected_report.id) }}" method="post">
                     <input type="hidden" name="property" value="{{ selected_property }}">
                     <input type="hidden" name="q" value="{{ query }}">
                     <label for="status-select">Update report status</label>
                     <div class="select-wrap">
                       <select id="status-select" name="status" onchange="this.form.submit()">
                         {% for status in statuses %}
-                          <option value="{{ status }}" {% if selected_report.status == status %}selected{% endif %}>{{ status }}</option>
+                          <option value="{{ status.value }}" {% if selected_report.status_value == status.value %}selected{% endif %}>{{ status.label }}</option>
                         {% endfor %}
                       </select>
                     </div>
                     <p>Students can see the latest update in their reports.</p>
-                  </form>
-                  <form class="notify-form" action="{{ url_for('notify_student', report_id=selected_report.id) }}" method="post">
-                    <input type="hidden" name="property" value="{{ selected_property }}">
-                    <input type="hidden" name="q" value="{{ query }}">
-                    <button class="detail-contact" type="submit"><span aria-hidden="true">♧</span> Notify student <span class="contact-arrow">→</span></button>
                   </form>
                 </section>
               {% endif %}

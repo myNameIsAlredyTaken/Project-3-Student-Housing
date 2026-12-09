@@ -4,180 +4,134 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>My Tasks | nest.</title>
-
     <link rel="stylesheet" href="{{ url_for('static', filename='my_tasks.css') }}">
     <script src="{{ url_for('static', filename='my_tasks.js') }}" defer></script>
 </head>
 <body>
-
     <div class="app-shell">
-
         <aside class="sidebar">
-
             <div class="brand">nest.</div>
-
             <div class="house-switcher">
                 <small>YOUR HOME</small>
-                <strong>Maple House</strong>
+                <strong>{{ user.house_name or "No house assigned" }}</strong>
             </div>
-
-            <nav class="main-nav">
+            <nav class="main-nav" aria-label="Main navigation">
                 <p class="nav-caption">WORKSPACE</p>
-
-                <a href="overview.html" class="nav-item">
-                    Overview
-                </a>
-
-                <a href="my_tasks.html" class="nav-item nav-item-active">
-                    My tasks
-                    <span id="nav-task-count">3</span>
-                </a>
-
-                <a href="maintenance.html" class="nav-item">
-                    Maintenance reports
+                <a href="{{ url_for('report.report') }}" class="nav-item">Maintenance reports</a>
+                <a href="{{ url_for('tasks.my_tasks') }}" class="nav-item nav-item-active">
+                    My tasks <span id="nav-task-count">{{ remaining_count }}</span>
                 </a>
             </nav>
-
             <div class="sidebar-bottom">
                 <div class="sidebar-message">
                     <strong>Good things grow together.</strong>
                     <p>A little help from everyone makes a home.</p>
                 </div>
-
                 <div class="user-profile">
-                    <span class="avatar">AM</span>
+                    <span class="avatar">{{ (user.first_name[:1] ~ user.last_name[:1])|upper }}</span>
                     <div>
-                        <strong>Alex Morgan</strong>
-                        <small>Student · Room 204</small>
+                        <strong>{{ user.first_name }} {{ user.last_name }}</strong>
+                        <small>{{ user.role_name|title }}</small>
                     </div>
                 </div>
             </div>
-
         </aside>
 
         <div class="main-area">
-
             <header class="topbar">
                 <div class="breadcrumb">
-                    Maple House / My tasks
+                    {{ user.house_name or "No house assigned" }} / My tasks
                 </div>
-
-                <button class="role-switch">
-                    Switch to staff
-                </button>
             </header>
-
             <main class="page-content">
-
                 <div class="page-heading">
-                    <span class="page-kicker">
-                        YOUR SPACE, YOUR PACE
-                    </span>
-
+                    <span class="page-kicker">YOUR SPACE, YOUR PACE</span>
                     <h1>My tasks</h1>
-
                     <p>Small things, shared fairly. You’ve got this.</p>
                 </div>
-
                 <div class="tasks-page">
-
                     <section class="task-progress-card">
-
                         <div class="progress-copy">
                             <span class="progress-icon">✓</span>
-
                             <div>
-                                <strong>You’re doing great, Alex!</strong>
-                                <p id="progress-text">
-                                    1 of 4 tasks done this week
-                                </p>
+                                <strong>You’re doing great, {{ user.first_name }}!</strong>
+                                <p id="progress-text">{{ completed_count }} of {{ tasks|length }} assigned tasks done</p>
                             </div>
                         </div>
-
                         <div class="progress-track">
-                            <span id="progress-bar" style="width: 25%"></span>
+                            <span id="progress-bar" style="width: {{ progress_percent }}%"></span>
                         </div>
-
-                        <span id="progress-percent" class="progress-percent">
-                            25%
-                        </span>
-
+                        <span id="progress-percent" class="progress-percent">{{ progress_percent }}%</span>
                     </section>
 
                     <div class="task-list-heading">
                         <div>
-                            <span class="section-eyebrow">
-                                MAPLE HOUSE · THIS WEEK
-                            </span>
-
-                            <h2>Your shared chores</h2>
+                            <span class="section-eyebrow">{{ user.house_name|upper if user.house_name else "YOUR TASKS" }}</span>
+                            <h2>Your assigned tasks</h2>
                         </div>
-
-                        <span id="task-count" class="task-count">
-                            3 remaining
-                        </span>
+                        <span id="task-count" class="task-count">{{ remaining_count }} remaining</span>
                     </div>
 
                     <div class="task-toolbar">
-
                         <div class="status-filters" aria-label="Filter by status">
-
-                            <button class="filter active" data-filter="all" aria-pressed="true">
-                                All
-                            </button>
-
-                            <button class="filter" data-filter="pending" aria-pressed="false">
-                                To do
-                            </button>
-
-                            <button class="filter" data-filter="completed" aria-pressed="false">
-                                Done
-                            </button>
-
+                            <button class="filter active" data-filter="all" aria-pressed="true">All</button>
+                            <button class="filter" data-filter="to_do" aria-pressed="false">To do</button>
+                            <button class="filter" data-filter="done" aria-pressed="false">Done</button>
                         </div>
-
-                        <label class="category-label">
-                            Type
-                            <select id="category-filter">
-                                <option value="all">All</option>
-                                <option>Cleaning</option>
-                                <option>Garbage</option>
-                            </select>
-                        </label>
-
                     </div>
 
                     <div id="task-list" class="full-task-list">
-                        <!-- Tasks will be generated by JavaScript -->
+                        {% for task in tasks %}
+                            <article class="task-row {{ 'task-completed' if task.status == 'done' else '' }}"
+                                     data-status="{{ task.status }}">
+                                <span class="task-check" aria-hidden="true">{{ "✓" if task.status == "done" else "○" }}</span>
+                                <span class="task-category-icon" aria-hidden="true">✧</span>
+                                <span class="task-main">
+                                    <strong>{{ task.title }}</strong>
+                                    <small>
+                                        Due {{ task.due_date.strftime("%b %d, %Y") }}
+                                        {% if task.status == "to_do" and task.due_date < today %}
+                                            <span class="overdue">Late</span>
+                                        {% endif %}
+                                    </small>
+                                </span>
+                                <span class="task-assignee">
+                                    <span class="tiny-avatar">{{ (user.first_name[:1] ~ user.last_name[:1])|upper }}</span>
+                                    You
+                                </span>
+                                <form action="{{ url_for('tasks.update_task_status', task_id=task.task_id) }}" method="post">
+                                    <input type="hidden" name="status" value="{{ 'to_do' if task.status == 'done' else 'done' }}">
+                                    <button class="task-action {{ 'undo-task' if task.status == 'done' else '' }}" type="submit">
+                                        {{ "✓ Done" if task.status == "done" else "Mark as done" }}
+                                    </button>
+                                </form>
+                            </article>
+                        {% else %}
+                            <div class="empty-tasks">No tasks are assigned to you yet.</div>
+                        {% endfor %}
+                        <div id="empty-filter" class="empty-tasks" hidden>No tasks match this filter.</div>
                     </div>
 
                     <div class="friendly-callout">
                         <span>✳</span>
-
                         <div>
-                            <strong>All done for the week?</strong>
-                            <p>
-                                Your housemates appreciate you showing up.
-                                That’s what makes a home.
-                            </p>
+                            <strong>All done?</strong>
+                            <p>Your housemates appreciate you showing up. That’s what makes a home.</p>
                         </div>
                     </div>
-
                 </div>
-
             </main>
-
             <footer class="app-footer">
-                <span>© 2025 nest Student Housing</span>
+                <span>© {{ current_year }} nest Student Housing</span>
                 <span>Made for living well together ♥</span>
-                <a href="login.html">Sign out</a>
+                <a href="{{ url_for('logout') }}">Sign out</a>
             </footer>
-
         </div>
-
     </div>
-
-    <div id="toast-message" class="toast-message" role="status" hidden></div>
-
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div id="toast-message" class="toast-message" role="status">{{ messages[-1][1] }}</div>
+      {% endif %}
+    {% endwith %}
 </body>
 </html>

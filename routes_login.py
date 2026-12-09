@@ -1,10 +1,10 @@
-from flask import Blueprint, render_template, request
-from werkzeug.security import check_password_hash, generate_password_hash
+from flask import Blueprint, flash, redirect, render_template, request, session, url_for
+from werkzeug.security import check_password_hash
+
+from db_connector import get_db_connection
+
 
 login_bp = Blueprint("login", __name__)
-
-TEST_EMAIL = "student@example.com"
-TEST_PASSWORD_HASH = generate_password_hash("123")
 
 @login_bp.route("/login", methods=["GET", "POST"])
 def login():
@@ -15,9 +15,29 @@ def login():
     password = request.form.get("password", "")
 
     if not email or not password:
-        return "Email and password are required.", 400
+        flash("Email and password are required.", "error")
+        return render_template("login.html"), 400
 
-    if email == TEST_EMAIL and check_password_hash(TEST_PASSWORD_HASH, password):
-        return "Credentials matched."
+    connection = get_db_connection()
+    cursor = connection.cursor(dictionary=True)
+    try:
+        cursor.execute(
+            """
+            SELECT user_id, password_hash
+            FROM `USER`
+            WHERE email = %s
+            """,
+            (email,),
+        )
+        user = cursor.fetchone()
+    finally:
+        cursor.close()
+        connection.close()
 
-    return "Invalid email or password.", 400
+    if user is None or not check_password_hash(user["password_hash"], password):
+        flash("Invalid email or password.", "error")
+        return render_template("login.html"), 401
+
+    session.clear()
+    session["user_id"] = user["user_id"]
+    return redirect(url_for("index"))

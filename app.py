@@ -1,42 +1,45 @@
-"""
-Mini Student Housing app: a tiny Flask project that shows the important ideas.
+import os
 
-The big picture:
-  browser asks for a URL  ->  Flask finds the matching route (a Python function)
-  ->  the function decides what data to use  ->  a template turns that data into HTML
-  ->  the HTML goes back to the browser.
-"""
-from flask import Flask, render_template, redirect, url_for, session
-from mock_data import *
-from helpers import *
+from flask import Flask, redirect, session, url_for
+
+from helpers import current_user
 from routes_login import login_bp
+from routes_maintenance_inbox import maintenance_inbox_bp
 from routes_report_page import report_page_bp
-from routes_reports import report_bp
 from routes_student_tasks import student_tasks_bp
 
+
 app = Flask(__name__)
+app.secret_key = os.getenv("FLASK_SECRET_KEY")
+if not app.secret_key:
+    raise RuntimeError("Missing required Flask environment variable: FLASK_SECRET_KEY")
+
 app.register_blueprint(login_bp)
-app.secret_key = "demo-only-change-me"  # signs the login cookie (use an environment variable in the real project)
+app.register_blueprint(maintenance_inbox_bp)
 app.register_blueprint(report_page_bp)
-app.register_blueprint(report_bp)
 app.register_blueprint(student_tasks_bp)
 
 
-# ---------------------------------------------------------------------------
-# ROUTES: one route = one URL. Most of them end with render_template(...)
-# ---------------------------------------------------------------------------
-#
-@app.route("/", methods=["GET", "POST"])
+@app.context_processor
+def inject_user():
+    return {"user": current_user()}
+
+
+@app.route("/")
 def index():
     user = current_user()
     if user is None:
-        return redirect(url_for("report.report"))  # access rule: you must be logged in
-    return redirect(url_for("login.login"))
+        return redirect(url_for("login.login"))
+    if user["role_name"].lower() == "staff":
+        return redirect(url_for("maintenance_inbox.inbox"))
+    return redirect(url_for("report.report"))
+
 
 @app.route("/logout")
 def logout():
     session.clear()
-    return redirect(url_for("index"))
+    return redirect(url_for("login.login"))
+
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(debug=os.getenv("FLASK_DEBUG", "false").lower() == "true")

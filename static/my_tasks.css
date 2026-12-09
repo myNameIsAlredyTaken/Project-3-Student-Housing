@@ -344,6 +344,10 @@ a {
     border-color: #d5e2d7;
 }
 
+.task-row[hidden] {
+    display: none;
+}
+
 .task-check {
     color: #aab5ac;
     background: transparent;
@@ -415,6 +419,10 @@ a {
     padding: 0 10px;
     font-size: 11px;
     font-weight: 600;
+}
+
+.task-row form {
+    margin: 0;
 }
 
 .task-action:hover {
